@@ -169,6 +169,43 @@
   #qGec{background:#0a1222; border:1px solid var(--line); color:var(--mut);}
   #quizBitti{font-size:15px; line-height:1.6; text-align:center; padding:26px 10px;}
   #quizIlerleme{color:var(--mut); font-size:12px; flex:1;}
+  /* Sınav modu: torbadan çekilen kapalı kartlar */
+  #quizKartlar{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; perspective:1400px; margin-top:4px;}
+  .kart3d{width:330px; max-width:100%; height:340px; position:relative; cursor:pointer;
+    transform-style:preserve-3d; -webkit-transform-style:preserve-3d; transition:transform .55s;}
+  .kart3d.acik{transform:rotateY(180deg); cursor:default;}
+  .kart3d .yuz{position:absolute; inset:0; border-radius:14px; overflow:hidden;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;}
+  .kart3d .arka{background:linear-gradient(135deg,#1c2c55,#101a30); border:1px solid #33507a;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; padding:16px;}
+  .kart3d .arka:hover{border-color:#f5c542;}
+  .kart3d .arka .buyuk{font-size:64px;}
+  .kart3d .arka .yazi{color:#9fc1ff; font-size:13px; line-height:1.5;}
+  .kart3d .arka .no2{color:var(--mut); font-size:11px;}
+  .kart3d .on{background:#101a30; border:1px solid var(--line); transform:rotateY(180deg);
+    padding:14px 16px; overflow-y:auto; display:flex; flex-direction:column;}
+  .kart3d .ust{display:flex; gap:8px; align-items:baseline; margin-bottom:8px;}
+  .kart3d .ust .no{color:var(--acc); font-weight:700; font-size:12px;}
+  .kart3d .ust .kat{color:var(--acc2); font-size:11px; background:#1a2440; padding:2px 8px; border-radius:10px;}
+  .kart3d .metin{font-size:14.5px; line-height:1.5; margin-bottom:10px;}
+  .kart3d .cevapBtn{align-self:flex-start; font-size:12.5px; padding:5px 12px;}
+  .kart3d .cevapKaps{display:none; margin:10px 0; background:#12233c; border-left:3px solid #43d17c;
+    padding:10px 12px; border-radius:0 8px 8px 0; font-size:13px; line-height:1.5; color:#d6f5e3;}
+  .kart3d .cevapKaps.acik{display:block;}
+  .kart3d .cevapKaps ul.maddeler{margin:4px 0 6px; padding-left:20px;}
+  .kart3d .cevapKaps table.fark{border-collapse:collapse; margin:10px 0; font-size:12px; width:100%;}
+  .kart3d .cevapKaps table.fark th,.kart3d .cevapKaps table.fark td{border:1px solid #33507a; padding:4px 7px; text-align:left; vertical-align:top;}
+  .kart3d .cevapKaps table.fark th{background:#1b2f52; color:#9fc1ff;}
+  .kart3d .cevapKaps .gorsel{margin:8px 0; text-align:center;}
+  .kart3d .cevapKaps .gorsel svg{max-width:100%; border-radius:8px;}
+  .kartBtnler{display:flex; gap:8px; margin-top:auto; padding-top:10px; flex-wrap:wrap;}
+  .kartBtnler button{flex:1; min-width:90px; padding:8px; font-size:13px; border-radius:10px; cursor:pointer;}
+  .kartBtnler .bBiliyorum{background:#12351f; border:1px solid #43d17c; color:#5fe39a;}
+  .kartBtnler .bTekrar{background:#3a2f10; border:1px solid #f5c542; color:#ffd964;}
+  .kartBtnler .bGec{background:#0a1222; border:1px solid var(--line); color:var(--mut);}
+  .kart3d.dur-biliyorum .on{border:1px solid #43d17c;}
+  .kart3d.dur-tekrar .on{border:1px solid #f5c542;}
+  .kart3d.dur-gecti .on{border:1px solid #5a6b80;}
   .bolumBaslik{font-size:12px; color:var(--acc2); letter-spacing:.06em; text-transform:uppercase; margin:12px 0 6px;}
   /* ---------- tablet yatay / dar pencere: üst çubuk sarar ---------- */
   @media (max-width:1180px){
@@ -290,7 +327,7 @@
     <div class="modalbaslik">
       <b>📚 Sözlü Sınav Soru Havuzu</b>
       <span id="soruSayac"></span>
-      <button id="btnSinavModu" title="Seçili filtreye göre sınav turu at">🎯 Sınav Modu</button>
+      <button id="btnSinavModu" title="Torbadan rastgele 2 kart çek ve çöz">🎯 Sınav Modu</button>
       <button id="soruKapat">✕ Kapat</button>
     </div>
     <div class="modalfiltre">
@@ -367,19 +404,21 @@ window._I18N_TR = {"yukleniyor1":"3B göz modeli yükleniyor…","yukleniyor2":"
 let dil = 'tr';
 // Soru durumları + Sınav Modu metinleri (TR sabit; EN eklendi, diğer diller TR'ye düşer)
 Object.assign(window._I18N_TR, {
-  btnSinavModu:"🎯 Sınav Modu", btnSinavModuTitle:"Seçili filtreye göre sınav turu at",
+  btnSinavModu:"🎯 Sınav Modu", btnSinavModuTitle:"Torbadan rastgele 2 kart çek ve çöz",
   durumTumu:"Tüm durumlar", durumBilmiyor:"🔴 Bilinmiyor", durumTekrar:"🟡 Tekrar", durumBiliyorum:"🟢 Biliyorum",
   bildiginYuzde:"biliyorsun", quizBitti:"🎉 Tur bitti!<br>🟡 Tekrar işaretlediğin soruları <b>durum filtresinden 'Tekrar'</b> seçip yeni tur atarak azar azar bitirebilirsin.",
   quizYeniTur:"🔁 Yeni tur", quizBos:"Bu filtreyle çözülecek soru yok. Filtreleri gevşetmeyi dene.",
-  quizGec:"⏭ Gaç", quizSoruSoz:"Soru",
+  quizGec:"⏭ Geç", quizSoruSoz:"Soru",
+  kartTikla:"Karta tıkla → soru açılsın", kartCekildi:"🎴 Torbadan rastgele kartlar çekildi",
   gizlilik:"🔒 Gizlilik: Bu uygulama çerez kullanmaz. Dil ve soru durumları gibi ayarlar yalnızca tarayıcının yerel deposunda (localStorage) tutulur; hiçbir sunucuya gönderilmez."
 });
 if (window._I18N && window._I18N.en && window._I18N.en.ui) Object.assign(window._I18N.en.ui, {
-  btnSinavModu:"🎯 Quiz Mode", btnSinavModuTitle:"Run a quiz round with the current filter",
+  btnSinavModu:"🎯 Quiz Mode", btnSinavModuTitle:"Draw 2 random cards from the bag",
   durumTumu:"All statuses", durumBilmiyor:"🔴 Don't know", durumTekrar:"🟡 Review", durumBiliyorum:"🟢 Know it",
   bildiginYuzde:"known", quizBitti:"🎉 Round over!<br>Select <b>'Review' in the status filter</b> to run another round on the 🟡 questions.",
   quizYeniTur:"🔁 New round", quizBos:"No questions match this filter. Try loosening the filters.",
   quizGec:"⏭ Skip", quizSoruSoz:"Question",
+  kartTikla:"Tap a card → reveal the question", kartCekildi:"🎴 Random cards drawn from the bag",
   gizlilik:"🔒 Privacy: This app uses no cookies. Settings such as language and question statuses are kept only in your browser's local storage (localStorage) and are never sent to any server."
 });
 try { dil = localStorage.getItem('gozDil') || 'tr'; } catch(e){}
@@ -2010,9 +2049,17 @@ soruModalEl.addEventListener('click', e=>{ if (e.target === soruModalEl) soruKap
 addEventListener('keydown', e=>{
   if (quizModalEl.style.display !== 'none'){
     if (e.key === 'Escape'){ quizKapat(); return; }
-    if (e.key === '1') quizCevapla('biliyorum');
-    if (e.key === '2') quizCevapla('tekrar');
-    if (e.key === '3') quizGec();
+    if (e.key === '1' || e.key === '2' || e.key === '3'){
+      let i = -1;
+      for (let j = quizKartlar.length - 1; j >= 0; j--){
+        const k = quizKartlar[j];
+        if (k.acik && !k.durum && !k.gecti){ i = j; break; }
+      }
+      if (i < 0){ for (let j = 0; j < quizKartlar.length; j++){ if (!quizKartlar[j].acik){ i = j; break; } } }
+      if (i < 0) return;
+      quizKartlar[i].acik = true;
+      kartIsaretle(i, e.key === '1' ? 'biliyorum' : e.key === '2' ? 'tekrar' : 'gec');
+    }
     return;
   }
   if (e.key === 'Escape') soruKapat();
@@ -2021,18 +2068,18 @@ addEventListener('keydown', e=>{
 /* ---------- Sınav Modu ---------- */
 const quizModalEl = document.getElementById('quizModal');
 const quizGovdeEl = document.getElementById('quizGovde');
-let quizListe = [], quizIdx = 0;
+let quizKartlar = [];  // [{s, acik, durum, gecti}]
 document.getElementById('btnSinavModu').onclick = quizAc;
 document.getElementById('quizKapat').onclick = quizKapat;
 quizModalEl.addEventListener('click', e=>{ if (e.target === quizModalEl) quizKapat(); });
 function quizAc(){
-  quizListe = soruFiltrele().slice();
-  for (let i = quizListe.length - 1; i > 0; i--){
+  const torba = soruFiltrele().slice();
+  for (let i = torba.length - 1; i > 0; i--){
     const j = Math.floor(Math.random() * (i + 1));
-    [quizListe[i], quizListe[j]] = [quizListe[j], quizListe[i]];
+    [torba[i], torba[j]] = [torba[j], torba[i]];
   }
-  if (!quizListe.length){ alert(t('quizBos')); return; }
-  quizIdx = 0;
+  if (!torba.length){ alert(t('quizBos')); return; }
+  quizKartlar = torba.slice(0, 2).map(s=>({s, acik:false, durum:null, gecti:false}));
   quizModalEl.style.display = 'flex';
   quizCiz();
 }
@@ -2040,45 +2087,66 @@ function quizKapat(){
   quizModalEl.style.display = 'none';
   if (soruModalEl.style.display !== 'none') soruCiz();  // sayaç/durum renkleri tazelensin
 }
+function kartIsaretle(i, d){
+  const k = quizKartlar[i];
+  if (!k || k.durum || k.gecti) return;  // işaretlenmiş kart değişmez
+  if (d === 'gec'){ k.gecti = true; }
+  else { k.durum = d; durumKoy(k.s.no, d); }
+  quizCiz();
+}
 function quizCiz(){
   document.querySelector('#quizModal .modalbaslik b').textContent = t('btnSinavModu');
   document.getElementById('quizKapat').textContent = t('soruKapat');
-  if (quizIdx >= quizListe.length){
-    document.getElementById('quizIlerleme').textContent = `${quizListe.length} ${t('soruAdet')}`;
-    quizGovdeEl.innerHTML = `<div id="quizBitti">${t('quizBitti')}</div>
-      <div style="text-align:center; margin-top:6px;"><button id="quizYeniTur">${t('quizYeniTur')}</button></div>`;
-    document.getElementById('quizYeniTur').onclick = quizAc;
-    return;
-  }
-  const s = quizListe[quizIdx];
-  document.getElementById('quizIlerleme').textContent = `${t('quizSoruSoz')} ${quizIdx + 1} / ${quizListe.length}`;
-  quizGovdeEl.innerHTML = `
-    <div id="quizUst"><span class="no">#${s.no}</span><span class="kat">${katEtiket(s.kategori)}</span></div>
-    <div id="quizMetin">${s.metin}</div>
-    <button id="quizCevapBtn">📖 ${t('cevapGoster')}</button>
-    <div id="quizCevapKaps">${cevapHtml(s)}</div>
-    <div id="quizBtnler">
-      <button id="qBiliyorum">${t('durumBiliyorum')} (1)</button>
-      <button id="qTekrar">${t('durumTekrar')} (2)</button>
-      <button id="qGec">${t('quizGec')} (3)</button>
+  const bitti = quizKartlar.filter(k=>k.durum || k.gecti).length;
+  document.getElementById('quizIlerleme').textContent = `${t('quizSoruSoz')} ${bitti} / ${quizKartlar.length}`;
+  let html = `<div style="text-align:center; color:var(--mut); font-size:12.5px; margin-bottom:10px;">${t('kartCekildi')}</div>
+    <div id="quizKartlar">`;
+  quizKartlar.forEach((k, i)=>{
+    const s = k.s;
+    const durumCls = k.durum ? ' dur-' + k.durum : (k.gecti ? ' dur-gecti' : '');
+    html += `
+    <div class="kart3d${k.acik ? ' acik' : ''}${durumCls}" data-i="${i}">
+      <div class="yuz arka">
+        <div class="buyuk">🎴</div>
+        <div class="yazi">${t('kartTikla')}</div>
+        <div class="no2">#${s.no}</div>
+      </div>
+      <div class="yuz on">
+        <div class="ust"><span class="no">#${s.no}</span><span class="kat">${katEtiket(s.kategori)}</span></div>
+        <div class="metin">${s.metin}</div>
+        <button class="cevapBtn">📖 ${t('cevapGoster')}</button>
+        <div class="cevapKaps">${cevapHtml(s)}</div>
+        <div class="kartBtnler">
+          <button class="bBiliyorum" data-d="biliyorum">${t('durumBiliyorum')} (1)</button>
+          <button class="bTekrar" data-d="tekrar">${t('durumTekrar')} (2)</button>
+          <button class="bGec" data-d="gec">${t('quizGec')} (3)</button>
+        </div>
+      </div>
     </div>`;
-  document.getElementById('quizCevapBtn').onclick = ()=>{
-    document.getElementById('quizCevapKaps').classList.toggle('acik');
-    document.getElementById('quizCevapBtn').textContent =
-      document.getElementById('quizCevapKaps').classList.contains('acik') ? '📕 ' + t('cevapGizle') : '📖 ' + t('cevapGoster');
-  };
-  document.getElementById('qBiliyorum').onclick = ()=>quizCevapla('biliyorum');
-  document.getElementById('qTekrar').onclick = ()=>quizCevapla('tekrar');
-  document.getElementById('qGec').onclick = quizGec;
-}
-function quizCevapla(durum){
-  if (quizIdx >= quizListe.length) return;
-  durumKoy(quizListe[quizIdx].no, durum);
-  quizIdx++; quizCiz();
-}
-function quizGec(){
-  if (quizIdx >= quizListe.length) return;
-  quizIdx++; quizCiz();
+  });
+  html += `</div>`;
+  if (quizKartlar.length && bitti === quizKartlar.length){
+    html += `<div id="quizBitti">${t('quizBitti')}</div>
+      <div style="text-align:center; margin-top:6px;"><button id="quizYeniTur">${t('quizYeniTur')}</button></div>`;
+  }
+  quizGovdeEl.innerHTML = html;
+  quizGovdeEl.querySelectorAll('.kart3d').forEach(el=>{
+    const i = parseInt(el.dataset.i, 10);
+    el.addEventListener('click', ()=>{
+      if (!quizKartlar[i].acik){ quizKartlar[i].acik = true; el.classList.add('acik'); }
+    });
+    el.querySelectorAll('[data-d]').forEach(b=>{
+      b.addEventListener('click', ev=>{ ev.stopPropagation(); kartIsaretle(i, b.dataset.d); });
+    });
+    const cb = el.querySelector('.cevapBtn'), kaps = el.querySelector('.cevapKaps');
+    cb.addEventListener('click', ev=>{
+      ev.stopPropagation();
+      kaps.classList.toggle('acik');
+      cb.textContent = kaps.classList.contains('acik') ? '📕 ' + t('cevapGizle') : '📖 ' + t('cevapGoster');
+    });
+  });
+  const yt = document.getElementById('quizYeniTur');
+  if (yt) yt.onclick = quizAc;
 }
 
 // parçadan ilgili sorulara köprü
